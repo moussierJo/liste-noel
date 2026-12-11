@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>🎄 Liste de Noël</title>
+  <style>
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;background:#f4f6f4;color:#1b5e20;padding-bottom:85px}
+    .sticky-top{position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+    .header{background:#b71c1c;color:#fff;text-align:center;padding:10px;font-size:17px;font-weight:700}
+    .tabs{display:flex;background:#8e0000}
+    .tab-btn{flex:1;padding:11px 6px;border:none;background:0 0;color:#ffcdd2;font-weight:700;font-size:13px;cursor:pointer;border-bottom:3px solid transparent}
+    .tab-btn.active{color:#fff;background:#1b5e20;border-bottom:3px solid #fbc02d}
+    .selector-bar{background:#1b5e20;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+    .selector-bar label{font-weight:700;white-space:nowrap;font-size:13px}
+    .selector-bar select{flex:1;padding:8px;border-radius:8px;border:none;font-size:14px;font-weight:700;color:#b71c1c;background:#fff}
+    .banner{padding:9px 12px;text-align:center;font-size:12px;font-weight:700}
+    .banner.info{background:#eee;color:#424242}
+    .banner.action{background:#fbc02d;color:#212121}
+    .banner.succes{background:#2e7d32;color:#fff}
+    .banner.erreur{background:#d32f2f;color:#fff}
+    .welcome-countdown{max-width:440px;margin:28px 14px;padding:22px 16px;background:linear-gradient(145deg,#b71c1c,#8e0000);color:#fff;border:3px solid #fbc02d;border-radius:18px;text-align:center;box-shadow:0 8px 24px rgba(183,28,28,.3)}
+    @media(min-width:470px){.welcome-countdown{margin:35px auto}}
+    .wc-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#fff}
+    .wc-grid{display:flex;justify-content:center;gap:10px;margin-bottom:18px}
+    .wc-box{flex:1;background:#fff;color:#1b5e20;border-radius:12px;padding:12px 4px;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+    .wc-box span{display:block;font-size:28px;font-weight:800;line-height:1.1;color:#b71c1c}
+    .wc-box small{font-size:11px;font-weight:700;text-transform:uppercase;color:#1b5e20}
+    .wc-identity{background:rgba(0,0,0,.25);border:1.5px solid #fbc02d;border-radius:12px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .wc-identity label{font-size:13px;font-weight:700;color:#fbc02d;white-space:nowrap}
+    .wc-identity select{flex:1;padding:8px 10px;border-radius:8px;border:none;font-size:14px;font-weight:700;color:#b71c1c;background:#fff;cursor:pointer}
+    .mode-prive-badge{background:#fff8e1;color:#b71c1c;border:1.5px solid #fbc02d;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;text-align:center}
+    .container{padding:12px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+    .card{display:flex;border:2px solid #1b5e20;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.06)}
+    .card:nth-child(even){background:#f1f8e9}
+    .card.pris{background:#ffebee;border-color:#9e9e9e}
+    .col-article{width:27%;background:#b71c1c;color:#fff;font-weight:700;font-size:12px;padding:10px 8px;display:flex;flex-direction:column;justify-content:center;gap:6px;word-break:break-word}
+    .card.pris .col-article{background:#8e0000}
+    .badge-pour{background:rgba(255,255,255,.22);padding:3px 6px;border-radius:5px;font-size:10px;text-transform:uppercase}
+    .col-infos{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;gap:6px;text-align:left}
+    .card.pris .col-infos{color:#757575}
+    .prix-lieu{display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid #e0e0e0;padding-bottom:4px}
+    .desc{font-size:11px;line-height:1.35;white-space:pre-line}
+    .lien-box{border-top:1px solid #e0e0e0;padding-top:4px;font-weight:700;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+    .lien-box a{color:#1155cc;text-decoration:underline}
+    .card-actions{display:flex;align-items:center;gap:4px}
+    .btn-del,.btn-edit{background:none;border:none;font-size:15px;cursor:pointer;padding:2px 4px;opacity:.75}
+    .col-action{width:32%;border-left:3px solid #d32f2f;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;gap:5px;text-align:center}
+    .btn-statut{font-size:21px;background:#f9f9f9;border:1px solid #ddd;border-radius:8px;width:100%;padding:3px 0;cursor:pointer}
+    .select-acheteur{width:100%;padding:5px 2px;font-size:11px;border:1px solid #ccc;border-radius:6px;text-align:center;background:#fff}
+    .select-acheteur.vide{color:#888;font-style:italic}
+    .select-acheteur.rempli{color:#b71c1c;font-weight:700}
+    .groupe-resume{font-size:10px;font-weight:700;color:#1b5e20;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:4px;width:100%;line-height:1.25}
+    .attente-lutin{font-size:10px;font-weight:700;color:#e65100;background:#fff3e0;border:1px solid #ffb74d;border-radius:6px;padding:4px;width:100%;line-height:1.25}
+    .btn-groupe{width:100%;padding:5px 4px;font-size:10px;font-weight:700;background:#fff8e1;color:#b71c1c;border:1.5px solid #fbc02d;border-radius:6px;cursor:pointer}
+    .statut-label{font-size:10px;font-weight:700;color:#555}
+    .total-card{background:#1b5e20;color:#fff;border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 8px rgba(0,0,0,.15);margin-top:4px}
+    .total-label{font-size:14px;font-weight:700}
+    .total-sub{font-size:11px;color:#c8e6c9;margin-top:2px}
+    .total-montant{font-size:20px;font-weight:700;background:#fbc02d;color:#212121;padding:6px 12px;border-radius:8px;white-space:nowrap}
+    .loader{text-align:center;padding:30px;font-weight:700;color:#1b5e20;font-size:13px}
+    .fab-add{position:fixed;bottom:20px;right:20px;width:58px;height:58px;border-radius:50%;background:#b71c1c;color:#fff;border:3px solid #fbc02d;font-size:32px;font-weight:700;line-height:1;box-shadow:0 4px 14px rgba(183,28,28,.55);cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center}
+    .form-card{background:#fff;border:2px solid #1b5e20;border-radius:12px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;gap:12px}
+    .form-title{background:#b71c1c;color:#fff;margin:-16px -16px 4px -16px;padding:12px;border-radius:9px 9px 0 0;font-weight:700;font-size:15px;text-align:center}
+    .field{display:flex;flex-direction:column;gap:4px}
+    .field label{font-size:12px;font-weight:700;color:#1b5e20}
+    .field input,.field select,.field textarea{width:100%;padding:10px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:14px;background:#f9fbf9;color:#212121}
+    .form-actions{display:flex;gap:10px;margin-top:6px}
+    .btn-cancel{flex:1;padding:11px;border:2px solid #9e9e9e;background:#fff;color:#424242;font-weight:700;border-radius:8px;font-size:13px;cursor:pointer}
+    .btn-submit{flex:2;padding:11px;border:none;background:#1b5e20;color:#fff;font-weight:700;border-radius:8px;font-size:13px;cursor:pointer}
+    .btn-submit:disabled{background:#bdbdbd;cursor:not-allowed;box-shadow:none}
+    .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:none;align-items:center;justify-content:center;padding:14px}
+    .modal-box{background:#fff;border:3px solid #b71c1c;border-radius:14px;max-width:400px;width:100%;padding:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);max-height:90vh;overflow-y:auto}
+    .modal-title{font-size:16px;font-weight:700;color:#b71c1c;margin-bottom:6px}
+    .modal-rappel{background:#f1f8e9;border:1.5px solid #1b5e20;border-radius:8px;padding:8px;margin-bottom:10px;font-size:13px;color:#1b5e20;font-weight:700}
+    .modal-text{font-size:13px;color:#333;margin-bottom:14px;line-height:1.4}
+    .groupe-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:42vh;overflow-y:auto;padding-right:2px}
+    .groupe-row{display:flex;justify-content:space-between;align-items:center;background:#f9f9f9;padding:6px 10px;border-radius:8px;border:1px solid #e0e0e0}
+    .groupe-row span{font-size:13px;font-weight:700;color:#212121}
+    .groupe-row input{width:95px;padding:6px 8px;border:1.5px solid #1b5e20;border-radius:6px;font-size:14px;text-align:right;font-weight:700}
+    .groupe-total{background:#fff8e1;border:1.5px solid #fbc02d;border-radius:8px;padding:8px;font-size:13px;font-weight:700;color:#212121;margin-bottom:12px}
+    .groupe-total.depasse{background:#ffebee;border-color:#d32f2f;color:#b71c1c}
+    .modal-btns{display:flex;gap:10px}
+    .btn-confirm-del{flex:1;padding:11px;border:none;background:#d32f2f;color:#fff;font-weight:700;border-radius:8px;font-size:14px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="sticky-top">
+    <div class="header">🎄 LISTE DE NOËL 🎁</div>
+    <div class="tabs">
+      <button id="tabOffrir" class="tab-btn active" onclick="changerOnglet('offrir')">🎁 Offrir un cadeau</button>
+      <button id="tabHotte" class="tab-btn" onclick="changerOnglet('hotte')">🎅 Ma hotte</button>
+    </div>
+    <div id="barOffrir" class="selector-bar"><label for="selectDest">Pour qui ? 👉</label><select id="selectDest" onchange="chargerCadeaux()"><option value="">Chargement...</option></select></div>
+    <div id="barHotte" class="selector-bar" style="display:none"><label for="selectAcheteur">Qui es-tu ? 🎅</label><select id="selectAcheteur" onchange="chargerMaHotte()"><option value="">Chargement...</option></select></div>
+    <div id="banner" class="banner info">🎅 Chargement de la liste de Noël...</div>
+  </div>
+
+  <div id="contenu" class="container"></div>
+
+  <div id="accueilCountdown" class="welcome-countdown">
+    <div class="wc-title">🎅 Le Père Noël arrive dans...</div>
+    <div class="wc-grid">
+      <div class="wc-box"><span id="cdJours">--</span><small>Jours</small></div>
+      <div class="wc-box"><span id="cdHeures">--</span><small>Heures</small></div>
+      <div class="wc-box"><span id="cdMinutes">--</span><small>Min</small></div>
+      <div class="wc-box"><span id="cdSecondes">--</span><small>Sec</small></div>
+    </div>
+    
+      <label for="selectMoi">🎅 Qui es-tu ?</label>
+      <select id="selectMoi" onchange="changerIdentite()">
+        <option value="">Chargement...</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="btnFab" class="fab-add" onclick="ouvrirFormulaire()" title="Ajouter un cadeau">+</button>
+
+  <div id="modalConfirm" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">🗑️ Supprimer ce cadeau ?</div>
+      <div id="modalText" class="modal-text"></div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="fermerModal()">Annuler</button>
+        <button class="btn-confirm-del" onclick="executerSuppression()">Oui, supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalGroupe" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">👥 Acheter ce cadeau à plusieurs</div>
+      <div id="groupeRappel" class="modal-rappel"></div>
+      <div id="groupeList" class="groupe-list"></div>
+      <div id="groupeTotal" class="groupe-total">Total réuni : 0 €</div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="fermerModalGroupe()">Annuler</button>
+        <button class="btn-submit" onclick="validerGroupe()">✅ Valider</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec";
+    let modeActuel = 'offrir';
+    let acheteurs = [], destinataires = [], cadeaux = [];
+    let ligneSuppr = null, cadeauGroupe = null;
+
+    function appelApi(donnees, ok, ko) {
+      fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(donnees)
+      })
+      .then(res => res.json())
+      .then(rep => ok ? ok(rep) : majDonnees(rep))
+      .catch(err => ko ? ko(err) : banniere("❌ Erreur serveur : " + err.message, "erreur"));
+    }
+    let onglet = 'offrir';
+    let groupeActuel = null;
+    const envoyerAuServeur = appelApi;
+    const appliquerDonneesServeur = majDonnees;
+    const setBanner = banniere;
+    const _changerOngletOrig = changerOnglet;
+    changerOnglet = function(o) { onglet = o; modeActuel = o; _changerOngletOrig(o); };
+
+    window.onload = function() {
+      fetch(API_URL)
+        .then(res => res.json())
+        .then(majDonnees)
+        .catch(err => banniere("❌ Erreur connexion : " + err.message, "erreur"));
+    };
+
+        function majDonnees(data) {
+      acheteurs = data.acheteurs || [];
+      destinataires = data.destinataires || [];
+      cadeaux = data.cadeaux || [];
+      remplirMenus();
+      if (document.getElementById('fArticle')) {
+        const sD = document.getElementById('fDest'), val = sD.value;
+        sD.innerHTML = '<option value="">-- Choisir --</option>' + destinataires.map(n => '<option value="' + n + '"' + (n === val ? ' selected' : '') + '>' + n + '</option>').join('');
+        return;
+      }
+      modeActuel === 'offrir' ? chargerCadeaux(true) : chargerMaHotte(true);
+    }
+
+    function remplirMenus() {
+      const moi = localStorage.getItem('noel_moi') || '';
+      const selMoi = document.getElementById('selectMoi');
+      if (selMoi) {
+        selMoi.innerHTML = '<option value="">-- Choisis ton prénom --</option>';
+        acheteurs.forEach(p => selMoi.innerHTML += '<option value="' + p + '"' + (p === moi ? ' selected' : '') + '>' + p + '</option>');
+      }
+      const selDest = document.getElementById('selectDest');
+      const valD = selDest.value;
+      selDest.innerHTML = '<option value="">-- Choisir une personne --</option>';
+      destinataires.forEach(p => selDest.innerHTML += '<option value="' + p + '"' + (p === valD ? ' selected' : '') + '>' + p + '</option>');
+
+      const selAch = document.getElementById('selectAcheteur');
+      if (selAch) {
+        selAch.innerHTML = '<option value="">-- Sélectionne ton prénom --</option>';
+        acheteurs.forEach(p => selAch.innerHTML += '<option value="' + p + '"' + (p === moi ? ' selected' : '') + '>' + p + '</option>');
+      }
+    }
+
+    function changerIdentite() {
+      const moi = document.getElementById('selectMoi').value;
+      localStorage.setItem('noel_moi', moi);
+      const selAch = document.getElementById('selectAcheteur');
+      if (selAch) selAch.value = moi;
+      banniere(moi ? '🎅 Enchanté ' + moi + ' ! Choisis une liste en haut ou ouvre ta hotte.' : '🎄 Choisis un prénom ci-dessus pour voir sa liste !', moi ? 'succes' : 'info');
+    }
+
+    function changerOnglet(onglet) {
+      modeActuel = onglet;
+      document.getElementById('btnFab').style.display = 'flex';
+      document.getElementById('tabOffrir').className = 'tab-btn' + (onglet === 'offrir' ? ' active' : '');
+      document.getElementById('tabHotte').className = 'tab-btn' + (onglet === 'hotte' ? ' active' : '');
+      document.getElementById('barOffrir').style.display = onglet === 'offrir' ? 'flex' : 'none';
+      document.getElementById('barHotte').style.display = onglet === 'hotte' ? 'flex' : 'none';
+      onglet === 'offrir' ? chargerCadeaux() : chargerMaHotte();
+    }
+
+    function banniere(msg, type) {
+      const el = document.getElementById('banner');
+      el.textContent = msg;
+      el.className = 'banner ' + type;
+    }
+
+    function chargerCadeaux(garder = false) {
+      const dest = document.getElementById('selectDest').value;
+      const zone = document.getElementById('contenu');
+      const accueil = document.getElementById('accueilCountdown');
+      if (!dest) {
+        zone.innerHTML = '';
+        if (accueil) accueil.style.display = 'block';
+        if (!garder) banniere('🎄 Choisis un prénom ci-dessus pour voir sa liste !', 'info');
+        return;
+      }
+      if (accueil) accueil.style.display = 'none';
+      const moi = document.getElementById('selectMoi') ? document.getElementById('selectMoi').value : '';
+      const modePrive = (moi !== '' && moi.toLowerCase() === dest.toLowerCase());
+      if (!garder) {
+        banniere(modePrive ? '🤫 Mode secret activé : les réservations des lutins sont masquées !' : '🎄 Choisis un cadeau et indique ton prénom pour le réserver !', modePrive ? 'action' : 'info');
+      }
+      dessinerCadeaux(cadeaux.filter(x => x.destinataire === dest), modePrive);
+    }
+    function dessinerCadeaux(liste, modePrive = false) {
+      const zone = document.getElementById('contenu');
+      zone.innerHTML = modePrive
+        ? '<div class="mode-prive-badge">🙈 Ta propre liste : les acheteurs sont cachés pour garder la surprise !</div>'
+        : '';
+      if (!liste.length) {
+        zone.innerHTML += '<div class="loader">Aucun cadeau enregistré 🎁</div>';
+        return;
+      }
+      liste.forEach(item => {
+        const pris = item.offertPar !== '';
+        const bloque = pris || item.achete;
+        const lien = item.url ? '<span>Lien : <a href="' + item.url + '" target="_blank">' + item.domaine + '</a></span>' : '<span>Lien : -</span>';
+        const btnModif = bloque ? '' : '<button class="btn-edit" onclick="demanderModif(' + item.ligneSource + ')">✏️</button>';
+        const btnSuppr = modePrive && bloque ? '' : '<button class="btn-del" onclick="demanderSuppr(' + item.ligneSource + ')">🗑️</button>';
+        const actions = '<span class="card-actions">' + btnModif + btnSuppr + '</span>';
+        const carte = document.createElement('div');
+
+        if (modePrive) {
+          carte.className = 'card';
+          carte.innerHTML = '<div class="col-article">' + item.article + '</div><div class="col-infos"><div class="prix-lieu"><span>' + item.prix + '</span><span>' + item.lieu + '</span></div><div class="desc">' + item.description + '</div><div class="lien-box">' + lien + actions + '</div></div>';
+        } else {
+          let totalGrp = 0;
+          if (item.estGroupe && item.contribs) Object.values(item.contribs).forEach(v => totalGrp += v);
+          const complet = !item.estGroupe || item.prixNum <= 0 || totalGrp >= item.prixNum - 0.01;
+          carte.className = 'card' + (pris && item.achete && complet ? ' pris' : '');
+
+          let etatBtn = '';
+          if (pris && complet) {
+            etatBtn = '<button class="btn-statut" onclick="basculerEtat(' + item.ligneSource + ')">' + (item.achete ? '✅' : '🎁') + '</button>';
+          } else if (item.estGroupe && !complet) {
+            const reste = (item.prixNum - totalGrp).toFixed(2).replace('.00', '');
+            etatBtn = '<div class="attente-lutin">🧝 Manque ' + reste + ' €</div>';
+          }
+
+          let choixZone = '';
+          if (item.estGroupe) {
+            choixZone = '<div class="groupe-resume">👥 ' + item.offertPar + '</div><button class="btn-groupe" onclick="ouvrirGroupe(' + item.ligneSource + ')">' + (complet ? '✏️ Parts' : '➕ Participer') + '</button>';
+          } else {
+            let opts = '<option value="">Qui prend ?</option>';
+            acheteurs.forEach(a => opts += '<option value="' + a + '" ' + (a === item.offertPar ? 'selected' : '') + '>' + a + '</option>');
+            choixZone = '<select class="select-acheteur ' + (pris ? 'rempli' : 'vide') + '" onchange="sauver(' + item.ligneSource + ',this.value,false)">' + opts + '</select><button class="btn-groupe" onclick="ouvrirGroupe(' + item.ligneSource + ')">👥 À plusieurs</button>';
+          }
+          carte.innerHTML = '<div class="col-article">' + item.article + '</div><div class="col-infos"><div class="prix-lieu"><span>' + item.prix + '</span><span>' + item.lieu + '</span></div><div class="desc">' + item.description + '</div><div class="lien-box">' + lien + actions + '</div></div><div class="col-action">' + etatBtn + choixZone + '</div>';
+        }
+        zone.appendChild(carte);
+      });
+    }
+
+    function ouvrirGroupe(ligne) {
+      const item = cadeaux.find(x => x.ligneSource === ligne);
+      if (!item) return;
+      groupeActuel = item;
+      document.getElementById('groupeRappel').innerHTML = '🎁 <u>' + item.article + '</u><br>Prix : <strong>' + (item.prix || 'Libre') + '</strong>';
+      const listeBox = document.getElementById('groupeList');
+      listeBox.innerHTML = '';
+      acheteurs.forEach(nom => {
+        const val = item.contribs && item.contribs[nom] !== undefined ? item.contribs[nom] : '';
+        listeBox.innerHTML += '<div class="groupe-row"><span>' + nom + '</span><input type="number" step="0.01" min="0" placeholder="0 €" data-nom="' + nom + '" value="' + val + '" oninput="calculerGroupe()"></div>';
+      });
+      calculerGroupe();
+      document.getElementById('modalGroupe').style.display = 'flex';
+    }
+
+    function calculerGroupe() {
+      let somme = 0;
+      document.querySelectorAll('#groupeList input').forEach(inp => {
+        const v = parseFloat(inp.value);
+        if (!isNaN(v) && v > 0) somme += v;
+      });
+      const cible = groupeActuel ? groupeActuel.prixNum : 0;
+      const totBox = document.getElementById('groupeTotal');
+      const btnOk = document.querySelector('#modalGroupe .btn-submit');
+      if (cible > 0 && somme > cible + 0.01) {
+        totBox.className = 'groupe-total depasse';
+        totBox.innerHTML = '⚠️ Trop élevé (' + somme.toFixed(2).replace('.00', '') + ' € / ' + cible + ' €)';
+        btnOk.disabled = true;
+      } else {
+        totBox.className = 'groupe-total';
+        btnOk.disabled = false;
+        totBox.innerHTML = 'Total réuni : <strong>' + somme.toFixed(2).replace('.00', '') + ' €</strong>' + (cible > 0 ? ' / ' + cible + ' €' : '');
+      }
+    }
+
+    function fermerModalGroupe() {
+      groupeActuel = null;
+      document.getElementById('modalGroupe').style.display = 'none';
+    }
+
+    function validerGroupe() {
+      if (!groupeActuel) return;
+      let somme = 0;
+      const parts = [];
+      document.querySelectorAll('#groupeList input').forEach(inp => {
+        const v = parseFloat(inp.value);
+        if (!isNaN(v) && v > 0) {
+          somme += v;
+          parts.push(inp.dataset.nom + ' (' + v + '€)');
+        }
+      });
+      const cible = groupeActuel.prixNum;
+      if (cible > 0 && somme > cible + 0.01) return;
+      const complet = cible <= 0 || somme >= cible - 0.01;
+      const ligne = groupeActuel.ligneSource;
+      const dejaPris = parts.length > 0 && complet ? groupeActuel.achete : false;
+      fermerModalGroupe();
+      sauver(ligne, parts.join(', '), dejaPris, complet);
+    }
+
+    function chargerMaHotte(garderInfo = false) {
+      const ach = document.getElementById('selectAcheteur').value;
+      const zone = document.getElementById('contenu');
+      const accueil = document.getElementById('accueilCountdown');
+      if (!ach) {
+        zone.innerHTML = '';
+        if (accueil) accueil.style.display = 'block';
+        if (!garderInfo) setBanner('🎅 Choisis ton prénom pour voir ta hotte !', 'info');
+        return;
+      }
+      if (accueil) accueil.style.display = 'none';
+      if (!garderInfo) setBanner('🎅 Contenu de ta hotte :', 'info');
+      const liste = cadeaux.filter(x => (x.estGroupe && x.contribs[ach] !== undefined) || (!x.estGroupe && x.offertPar === ach));
+      dessinerHotte(liste, ach);
+    }
+
+    function dessinerHotte(liste, ach) {
+      const zone = document.getElementById('contenu');
+      zone.innerHTML = '';
+      if (!liste.length) {
+        zone.innerHTML = '<div class="loader">Ta hotte est vide 🎄</div>';
+        return;
+      }
+      let total = 0, paye = 0;
+      liste.forEach(item => {
+        const part = item.estGroupe ? item.contribs[ach] : item.prixNum;
+        const partTxt = item.estGroupe ? part + ' € (sur ' + item.prix + ')' : item.prix;
+        total += part;
+        if (item.achete) paye += part;
+        let totGrp = 0;
+        if (item.estGroupe && item.contribs) Object.values(item.contribs).forEach(v => totGrp += v);
+        const complet = !item.estGroupe || item.prixNum <= 0 || totGrp >= item.prixNum - 0.01;
+        const carte = document.createElement('div');
+        carte.className = 'card' + (item.achete && complet ? ' pris' : '');
+        const lien = item.url ? '<span>Lien : <a href="' + item.url + '" target="_blank">' + item.domaine + '</a></span>' : '<span>Lien : -</span>';
+        const grpTxt = item.estGroupe ? '<div class="groupe-resume">👥 ' + item.offertPar + '</div>' : '';
+        const act = complet
+          ? '<button class="btn-statut" onclick="basculerEtat(' + item.ligneSource + ')">' + (item.achete ? '✅' : '🎁') + '</button>' + grpTxt + '<span class="statut-label">' + (item.achete ? 'Acheté' : 'À acheter') + '</span>'
+          : '<div class="attente-lutin">🧝 Manque ' + (item.prixNum - totGrp).toFixed(2).replace('.00', '') + ' €</div>' + grpTxt;
+        carte.innerHTML = '<div class="col-article"><span class="badge-pour">Pour ' + item.destinataire + '</span><span>' + item.article + '</span></div><div class="col-infos"><div class="prix-lieu"><span>' + partTxt + '</span><span>' + item.lieu + '</span></div><div class="desc">' + item.description + '</div><div class="lien-box">' + lien + '</div></div><div class="col-action">' + act + '</div>';
+        zone.appendChild(carte);
+      });
+      const blocTot = document.createElement('div');
+      blocTot.className = 'total-card';
+      blocTot.innerHTML = '<div><div class="total-label">💰 Total hotte</div><div class="total-sub">' + liste.length + ' cadeau(x) • ' + paye.toFixed(2).replace('.00', '') + ' € acheté(s)</div></div><div class="total-montant">' + total.toFixed(2).replace('.00', '') + ' €</div>';
+      zone.appendChild(blocTot);
+    }
+    function basculerEtat(ligne) {
+      const item = cadeaux.find(x => x.ligneSource === ligne);
+      if (item) sauver(ligne, item.offertPar, !item.achete, true);
+    }
+
+    function demanderSuppr(ligne) {
+      const item = cadeaux.find(x => x.ligneSource === ligne);
+      if (!item) return;
+      ligneSuppr = ligne;
+      const pris = item.offertPar !== '' || item.achete;
+      document.querySelector('#modalConfirm .modal-title').textContent = '🗑️ Supprimer ce cadeau ?';
+      document.getElementById('modalText').innerHTML = 'Supprimer <strong>« ' + item.article + ' »</strong> ?' + (pris ? '<br><strong style="color:#d32f2f;">⚠️ Déjà réservé !</strong>' : '');
+      const btn = document.querySelector('#modalConfirm .btn-confirm-del');
+      btn.className = 'btn-confirm-del';
+      btn.textContent = 'Oui, supprimer';
+      btn.onclick = executerSuppression;
+      document.getElementById('modalConfirm').style.display = 'flex';
+    }
+
+    function fermerModal() {
+      ligneSuppr = null;
+      document.getElementById('modalConfirm').style.display = 'none';
+    }
+
+    function executerSuppression() {
+      if (!ligneSuppr) return;
+      const ligne = ligneSuppr;
+      fermerModal();
+      cadeaux = cadeaux.filter(x => x.ligneSource !== ligne);
+      onglet === 'offrir' ? chargerCadeaux(true) : chargerMaHotte(true);
+      setBanner('⏳ Suppression...', 'info');
+      envoyerAuServeur({ action: 'supprimer', ligne: ligne }, d => {
+        appliquerDonneesServeur(d);
+        setBanner('🗑️ Cadeau supprimé !', 'succes');
+      });
+    }
+
+    function demanderModif(ligne) {
+      const item = cadeaux.find(x => x.ligneSource === ligne);
+      if (!item || item.offertPar !== '' || item.achete) {
+        setBanner('🔒 Cadeau déjà réservé, modification impossible.', 'erreur');
+        return;
+      }
+      document.querySelector('#modalConfirm .modal-title').textContent = '✏️ Modifier cet article ?';
+      document.getElementById('modalText').innerHTML = 'Modifier <strong>« ' + item.article + ' »</strong> ?';
+      const btn = document.querySelector('#modalConfirm .btn-confirm-del');
+      btn.className = 'btn-confirm-del btn-submit';
+      btn.textContent = 'Oui, modifier';
+      btn.onclick = () => { fermerModal(); ouvrirFormulaire(item); };
+      document.getElementById('modalConfirm').style.display = 'flex';
+    }
+
+    function ouvrirFormulaire(item = null) {
+      const accueil = document.getElementById('accueilCountdown');
+      if (accueil) accueil.style.display = 'none';
+      document.getElementById('btnFab').style.display = 'none';
+      document.getElementById('barOffrir').style.display = 'none';
+      document.getElementById('barHotte').style.display = 'none';
+      const cibleDefaut = item ? item.destinataire : document.getElementById('selectDest').value;
+      setBanner(item ? '✏️ Modification de « ' + item.article + ' »' : '✨ Ajoute une idée cadeau !', 'action');
+
+      let opts = '';
+      destinataires.forEach(n => opts += '<option value="' + n + '" ' + (n === cibleDefaut ? 'selected' : '') + '>' + n + '</option>');
+      const actionBtn = item ? 'validerFormulaire(' + item.ligneSource + ')' : 'validerFormulaire()';
+
+      document.getElementById('contenu').innerHTML = [
+        '<div class="form-card">',
+        '<div class="form-title">' + (item ? '✏️ MODIFIER L\'ARTICLE' : '🎁 NOUVELLE IDÉE CADEAU') + '</div>',
+        '<div class="field"><label>Pour qui ? *</label><select id="fDest"><option value="">-- Choisir --</option>' + opts + '</select></div>',
+        '<div class="field"><label>Nom du cadeau *</label><input type="text" id="fArticle" placeholder="Ex : Pull de Noël..."></div>',
+        '<div class="field"><label>Prix estimé (€)</label><input type="number" step="0.01" id="fPrix" placeholder="Ex : 29.90"></div>',
+        '<div class="field"><label>Lieu d\'achat</label><input type="text" id="fLieu" placeholder="Ex : Fnac, Amazon..."></div>',
+        '<div class="field"><label>Lien internet (URL)</label><input type="url" id="fLien" placeholder="https://..."></div>',
+        '<div class="field"><label>Description / Détails</label><textarea id="fDesc" rows="3" placeholder="Taille, couleur..."></textarea></div>',
+        '<div class="form-actions">',
+        '<button class="btn-cancel" onclick="changerOnglet(onglet)">Annuler</button>',
+        '<button class="btn-submit" onclick="' + actionBtn + '">' + (item ? '💾 Enregistrer' : '🎄 Ajouter') + '</button>',
+        '</div></div>'
+      ].join('');
+
+      if (item) {
+        document.getElementById('fArticle').value = item.article;
+        document.getElementById('fPrix').value = item.prixNum > 0 ? item.prixNum : '';
+        document.getElementById('fLieu').value = item.lieu;
+        document.getElementById('fLien').value = item.url;
+        document.getElementById('fDesc').value = item.description;
+      }
+    }
+
+    function validerFormulaire(ligne = null) {
+      const dest = document.getElementById('fDest').value;
+      const article = document.getElementById('fArticle').value.trim();
+      if (!dest || !article) {
+        setBanner('⚠️ Renseigne le destinataire et le cadeau !', 'erreur');
+        return;
+      }
+      const payload = {
+        action: ligne ? 'modifier' : 'ajouter',
+        ligne: ligne,
+        dest: dest,
+        article: article,
+        prix: document.getElementById('fPrix').value,
+        lieu: document.getElementById('fLieu').value,
+        lien: document.getElementById('fLien').value,
+        desc: document.getElementById('fDesc').value
+      };
+      setBanner('⏳ Enregistrement...', 'info');
+      document.getElementById('contenu').innerHTML = '<div class="loader">🎅 Enregistrement en cours...</div>';
+      envoyerAuServeur(payload, data => {
+        onglet = 'offrir';
+        document.getElementById('btnFab').style.display = 'flex';
+        document.getElementById('tabOffrir').className = 'tab-btn active';
+        document.getElementById('tabHotte').className = 'tab-btn';
+        document.getElementById('barOffrir').style.display = 'flex';
+        document.getElementById('barHotte').style.display = 'none';
+        document.getElementById('selectDest').value = dest;
+        appliquerDonneesServeur(data);
+        setBanner('✅ « ' + article + ' » enregistré !', 'succes');
+      }, err => {
+        setBanner('❌ Erreur : ' + err.message, 'erreur');
+        changerOnglet(onglet);
+      });
+    }
+
+    function sauver(ligne, acheteur, achete, complet = true) {
+      const item = cadeaux.find(x => x.ligneSource === ligne);
+      if (item) {
+        item.offertPar = acheteur;
+        item.achete = achete;
+        const map = {};
+        String(acheteur).split(',').forEach(p => {
+          const m = p.trim().match(/^(.+?)\s*\(\s*([\d.,]+)\s*€?\s*\)$/);
+          if (m) map[m[1].trim()] = parseFloat(m[2].replace(',', '.')) || 0;
+        });
+        item.contribs = map;
+        item.estGroupe = Object.keys(map).length > 0;
+      }
+      onglet === 'offrir' ? chargerCadeaux(true) : chargerMaHotte(true);
+      if (onglet === 'offrir') {
+        if (acheteur && !complet) setBanner("🧝 Participation enregistrée — en attente d'un autre lutin !", 'action');
+        else if (acheteur && achete) setBanner('✅ Cadeau validé (' + acheteur + ') !', 'succes');
+        else if (acheteur) setBanner('🎅 Réservé par ' + acheteur + ' — clique sur le 🎁 !', 'action');
+        else setBanner('ℹ️ Remis en disponible.', 'info');
+      } else {
+        setBanner(achete ? '✅ Achat confirmé !' : '🎁 Remis en « À acheter ».', 'succes');
+      }
+      envoyerAuServeur({ action: 'update', ligne: ligne, acheteur: acheteur, achete: achete });
+    }
+
+    function lancerCompteARebours() {
+      function maj() {
+        const now = new Date();
+        let noel = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+        if (now > noel) noel = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+        const diff = noel - now;
+        const elJ = document.getElementById('cdJours');
+        if (!elJ) return;
+        if (now.getMonth() === 11 && now.getDate() === 25) {
+          document.querySelector('.wc-title').textContent = '🎅🎄 JOYEUX NOËL À TOUS ! 🎁✨';
+          elJ.textContent = '0';
+          document.getElementById('cdHeures').textContent = '00';
+          document.getElementById('cdMinutes').textContent = '00';
+          document.getElementById('cdSecondes').textContent = '00';
+          return;
+        }
+        elJ.textContent = Math.floor(diff / 86400000);
+        document.getElementById('cdHeures').textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, '0');
+        document.getElementById('cdMinutes').textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, '0');
+        document.getElementById('cdSecondes').textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, '0');
+      }
+      maj();
+      setInterval(maj, 1000);
+    }
+    lancerCompteARebours();
+  </script>
+</body>
+</html>
