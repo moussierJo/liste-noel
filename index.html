@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <base target="_top">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+  <div class="sticky-top">
+    <div class="header">🎄 LISTE DE NOËL 🎁</div>
+    <!-- === DEBUT MODE SECRET === -->
+    
+      <label for="selectMoi">🎅 Qui es-tu ?</label>
+      <select id="selectMoi" onchange="changerIdentite()">
+        <option value="">Chargement...</option>
+      </select>
+    </div>
+<!-- === FIN MODE SECRET === -->
+
+    <div class="tabs">
+      <button id="tabOffrir" class="tab-btn active" onclick="changerOnglet('offrir')">🎁 Offrir un cadeau</button>
+      <button id="tabHotte" class="tab-btn" onclick="changerOnglet('hotte')">🎅 Ma hotte</button>
+    </div>
+    <div id="barOffrir" class="selector-bar"><label for="selectDest">Pour qui ? 👉</label><select id="selectDest" onchange="chargerCadeaux()"><option value="">Chargement...</option></select></div>
+    <div id="barHotte" class="selector-bar" style="display:none"><label for="selectAcheteur">Qui es-tu ? 🎅</label><select id="selectAcheteur" onchange="chargerMaHotte()"><option value="">Chargement...</option></select></div>
+    <div id="banner" class="banner info">🎅 Chargement de la liste de Noël...</div>
+  </div>
+
+  <div id="contenu" class="container"></div>
+
+  <div id="accueilCountdown" class="welcome-countdown">
+    <div class="wc-title">🎅 Le Père Noël arrive dans...</div>
+    <div class="wc-grid">
+      <div class="wc-box"><span id="cdJours">--</span><small>Jours</small></div>
+      <div class="wc-box"><span id="cdHeures">--</span><small>Heures</small></div>
+      <div class="wc-box"><span id="cdMinutes">--</span><small>Min</small></div>
+      <div class="wc-box"><span id="cdSecondes">--</span><small>Sec</small></div>
+    </div>
+    <div class="wc-hint">👆 Choisis un prénom en haut pour commencer !</div>
+  </div>
+
+  <button id="btnFab" class="fab-add" onclick="ouvrirFormulaire()" title="Ajouter un cadeau">+</button>
+
+  <div id="modalConfirm" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">🗑️ Supprimer ce cadeau ?</div>
+      <div id="modalText" class="modal-text"></div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="fermerModal()">Annuler</button>
+        <button class="btn-confirm-del" onclick="executerSuppression()">Oui, supprimer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalGroupe" class="modal-bg">
+    <div class="modal-box">
+      <div class="modal-title">👥 Acheter ce cadeau à plusieurs</div>
+      <div id="groupeRappel" class="modal-rappel"></div>
+      <div id="groupeList" class="groupe-list"></div>
+      <div id="groupeTotal" class="groupe-total">Total réuni : 0 €</div>
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="fermerModalGroupe()">Annuler</button>
+        <button class="btn-submit" onclick="validerGroupe()">✅ Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <?!= include('Script'); ?>
+</body>
+</html>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#f4f6f4;color:#1b5e20;padding-bottom:85px}
+.sticky-top{position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.header{background:#b71c1c;color:#fff;text-align:center;padding:10px;font-size:17px;font-weight:700}
+<!-- === DEBUT MODE SECRET === -->
+.identity-bar{background:#7f0000;color:#fff;padding:7px 12px;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid rgba(255,255,255,.15)}
+.identity-bar label{font-size:12px;font-weight:700;color:#fbc02d;white-space:nowrap}
+.identity-bar select{padding:4px 8px;border-radius:6px;border:none;font-size:13px;font-weight:700;color:#b71c1c;background:#fff}
+.mode-prive-badge{background:#fff8e1;color:#b71c1c;border:1.5px solid #fbc02d;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;text-align:center}
+<!-- === FIN MODE SECRET === -->
+.welcome-countdown{max-width:440px;margin:35px auto;padding:24px 16px;background:linear-gradient(145deg,#b71c1c,#8e0000);color:#fff;border:3px solid #fbc02d;border-radius:18px;text-align:center;box-shadow:0 8px 24px rgba(183,28,28,.3)}
+.wc-title{font-size:18px;font-weight:700;margin-bottom:16px;color:#fff}
+.wc-grid{display:flex;justify-content:center;gap:10px;margin-bottom:16px}
+.wc-box{flex:1;background:#fff;color:#1b5e20;border-radius:12px;padding:12px 4px;box-shadow:0 3px 6px rgba(0,0,0,.2)}
+.wc-box span{display:block;font-size:28px;font-weight:800;line-height:1.1;color:#b71c1c}
+.wc-box small{font-size:11px;font-weight:700;text-transform:uppercase;color:#1b5e20}
+.wc-hint{font-size:12px;font-weight:700;color:#fbc02d;background:rgba(0,0,0,.2);padding:8px;border-radius:8px}
+.tabs{display:flex;background:#8e0000}
+.tab-btn{flex:1;padding:11px 6px;border:none;background:0 0;color:#ffcdd2;font-weight:700;font-size:13px;cursor:pointer;border-bottom:3px solid transparent}
+.tab-btn.active{color:#fff;background:#1b5e20;border-bottom:3px solid #fbc02d}
+.selector-bar{background:#1b5e20;color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.selector-bar label{font-weight:700;white-space:nowrap;font-size:13px}
+.selector-bar select{flex:1;padding:8px;border-radius:8px;border:none;font-size:14px;font-weight:700;color:#b71c1c;background:#fff}
+.banner{padding:9px 12px;text-align:center;font-size:12px;font-weight:700}
+.banner.info{background:#eee;color:#424242}
+.banner.action{background:#fbc02d;color:#212121}
+.banner.succes{background:#2e7d32;color:#fff}
+.banner.erreur{background:#d32f2f;color:#fff}
+.container{padding:12px;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.card{display:flex;border:2px solid #1b5e20;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.06)}
+.card:nth-child(even){background:#f1f8e9}
+.card.pris{background:#ffebee;border-color:#9e9e9e}
+.col-article{width:27%;background:#b71c1c;color:#fff;font-weight:700;font-size:12px;padding:10px 8px;display:flex;flex-direction:column;justify-content:center;gap:6px;word-break:break-word}
+.card.pris .col-article{background:#8e0000}
+.badge-pour{background:rgba(255,255,255,.22);padding:3px 6px;border-radius:5px;font-size:10px;text-transform:uppercase}
+.col-infos{flex:1;padding:8px 10px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;gap:6px;text-align:left}
+.card.pris .col-infos{color:#757575}
+.prix-lieu{display:flex;justify-content:space-between;font-weight:700;border-bottom:1px solid #e0e0e0;padding-bottom:4px}
+.desc{font-size:11px;line-height:1.35;white-space:pre-line}
+.lien-box{border-top:1px solid #e0e0e0;padding-top:4px;font-weight:700;font-size:11px;display:flex;justify-content:space-between;align-items:center}
+.lien-box a{color:#1155cc;text-decoration:underline}
+.card-actions{display:flex;align-items:center;gap:4px}
+.btn-del,.btn-edit{background:none;border:none;font-size:15px;cursor:pointer;padding:2px 4px;opacity:.75}
+.col-action{width:32%;border-left:3px solid #d32f2f;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:6px;gap:5px;text-align:center}
+.btn-statut{font-size:21px;background:#f9f9f9;border:1px solid #ddd;border-radius:8px;width:100%;padding:3px 0;cursor:pointer}
+.select-acheteur{width:100%;padding:5px 2px;font-size:11px;border:1px solid #ccc;border-radius:6px;text-align:center;background:#fff}
+.select-acheteur.vide{color:#888;font-style:italic}
+.select-acheteur.rempli{color:#b71c1c;font-weight:700}
+.groupe-resume{font-size:10px;font-weight:700;color:#1b5e20;background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:4px;width:100%;line-height:1.25}
+.attente-lutin{font-size:10px;font-weight:700;color:#e65100;background:#fff3e0;border:1px solid #ffb74d;border-radius:6px;padding:4px;width:100%;line-height:1.25}
+.btn-groupe{width:100%;padding:5px 4px;font-size:10px;font-weight:700;background:#fff8e1;color:#b71c1c;border:1.5px solid #fbc02d;border-radius:6px;cursor:pointer}
+.statut-label{font-size:10px;font-weight:700;color:#555}
+.total-card{background:#1b5e20;color:#fff;border-radius:10px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 8px rgba(0,0,0,.15);margin-top:4px}
+.total-label{font-size:14px;font-weight:700}
+.total-sub{font-size:11px;color:#c8e6c9;margin-top:2px}
+.total-montant{font-size:20px;font-weight:700;background:#fbc02d;color:#212121;padding:6px 12px;border-radius:8px;white-space:nowrap}
+.loader{text-align:center;padding:30px;font-weight:700;color:#1b5e20;font-size:13px}
+.fab-add{position:fixed;bottom:20px;right:20px;width:58px;height:58px;border-radius:50%;background:#b71c1c;color:#fff;border:3px solid #fbc02d;font-size:32px;font-weight:700;line-height:1;box-shadow:0 4px 14px rgba(183,28,28,.55);cursor:pointer;z-index:200;display:flex;align-items:center;justify-content:center}
+.form-card{background:#fff;border:2px solid #1b5e20;border-radius:12px;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1);display:flex;flex-direction:column;gap:12px}
+.form-title{background:#b71c1c;color:#fff;margin:-16px -16px 4px -16px;padding:12px;border-radius:9px 9px 0 0;font-weight:700;font-size:15px;text-align:center}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:12px;font-weight:700;color:#1b5e20}
+.field input,.field select,.field textarea{width:100%;padding:10px;border:1.5px solid #c8e6c9;border-radius:8px;font-size:14px;background:#f9fbf9;color:#212121}
+.form-actions{display:flex;gap:10px;margin-top:6px}
+.btn-cancel{flex:1;padding:11px;border:2px solid #9e9e9e;background:#fff;color:#424242;font-weight:700;border-radius:8px;font-size:13px;cursor:pointer}
+.btn-submit{flex:2;padding:11px;border:none;background:#1b5e20;color:#fff;font-weight:700;border-radius:8px;font-size:13px;cursor:pointer}
+.btn-submit:disabled{background:#bdbdbd;cursor:not-allowed;box-shadow:none}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:none;align-items:center;justify-content:center;padding:14px}
+.modal-box{background:#fff;border:3px solid #b71c1c;border-radius:14px;max-width:400px;width:100%;padding:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);max-height:90vh;overflow-y:auto}
+.modal-title{font-size:16px;font-weight:700;color:#b71c1c;margin-bottom:6px}
+.modal-rappel{background:#f1f8e9;border:1.5px solid #1b5e20;border-radius:8px;padding:8px;margin-bottom:10px;font-size:13px;color:#1b5e20;font-weight:700}
+.modal-text{font-size:13px;color:#333;margin-bottom:14px;line-height:1.4}
+.groupe-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;max-height:42vh;overflow-y:auto;padding-right:2px}
+.groupe-row{display:flex;justify-content:space-between;align-items:center;background:#f9f9f9;padding:6px 10px;border-radius:8px;border:1px solid #e0e0e0}
+.groupe-row span{font-size:13px;font-weight:700;color:#212121}
+.groupe-row input{width:95px;padding:6px 8px;border:1.5px solid #1b5e20;border-radius:6px;font-size:14px;text-align:right;font-weight:700}
+.groupe-total{background:#fff8e1;border:1.5px solid #fbc02d;border-radius:8px;padding:8px;font-size:13px;font-weight:700;color:#212121;margin-bottom:12px}
+.groupe-total.depasse{background:#ffebee;border-color:#d32f2f;color:#b71c1c}
+.modal-btns{display:flex;gap:10px}
+.btn-confirm-del{flex:1;padding:11px;border:none;background:#d32f2f;color:#fff;font-weight:700;border-radius:8px;font-size:14px;cursor:pointer}
+</style>
+<script>
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzPB9t1YrPfN_JWhbWUTlodelBB7WxmYGJrUmw65Rca9mQM3usyT07kKDV2YE7LNxhx3A/exec";
+
+function envoyerAuServeur(payload, onSuccess, onError) {
+  fetch(URL_SCRIPT, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (onSuccess) onSuccess(data);
+    else appliquerDonneesServeur(data);
+  })
+  .catch(err => {
+    if (onError) onError(err);
+    else setBanner("❌ Erreur serveur : " + err.message, "erreur");
+  });
+}
+
+window.onload = function() {
+  fetch(URL_SCRIPT)
+    .then(r => r.json())
+    .then(appliquerDonneesServeur)
+    .catch(err => setBanner("❌ Erreur connexion : " + err.message, "erreur"));
+};
+let ongletActif='offrir',listeAcheteurs=[],listeDestinataires=[],tousLesCadeaux=[],ligneASupprimer=null,cadeauGroupeActuel=null;
+function appliquerDonneesServeur(d){
+  listeAcheteurs=d.acheteurs||[];listeDestinataires=d.destinataires||[];tousLesCadeaux=d.cadeaux||[];
+  majMenusSelect();
+  if(ongletActif==='offrir')chargerCadeaux(true);else if(ongletActif==='hotte')chargerMaHotte(true);
+}
+// === DEBUT MODE SECRET ===
+function majMenusSelect(){
+  const moiSauve=localStorage.getItem('noel_moi')||'';
+  const sM=document.getElementById('selectMoi');
+  if(sM){
+    sM.innerHTML='<option value="">-- Choisis ton prénom --</option>';
+    listeAcheteurs.forEach(n=>sM.innerHTML+='<option value="'+n+'" '+(n===moiSauve?'selected':'')+'>'+n+'</option>');
+  }
+  const sD=document.getElementById('selectDest'),valD=sD.value;
+  sD.innerHTML='<option value="">-- Choisir une personne --</option>';
+  listeDestinataires.forEach(n=>sD.innerHTML+='<option value="'+n+'" '+(n===valD?'selected':'')+'>'+n+'</option>');
+  const sA=document.getElementById('selectAcheteur');
+  if(sA){
+    sA.innerHTML='<option value="">-- Sélectionne ton prénom --</option>';
+    listeAcheteurs.forEach(n=>sA.innerHTML+='<option value="'+n+'" '+(n===moiSauve?'selected':'')+'>'+n+'</option>');
+  }
+}
+function changerIdentite(){
+  const moi=document.getElementById('selectMoi').value;
+  localStorage.setItem('noel_moi',moi);
+  const sA=document.getElementById('selectAcheteur');
+  if(sA)sA.value=moi;
+  ongletActif==='offrir'?chargerCadeaux():chargerMaHotte();
+}
+function chargerCadeaux(garderBanner=false){
+  const n=document.getElementById('selectDest').value,c=document.getElementById('contenu'),wc=document.getElementById('accueilCountdown');
+  if(!n){
+    c.innerHTML='';
+    if(wc)wc.style.display='block';
+    if(!garderBanner)setBanner('🎄 Choisis un prénom ci-dessus pour voir sa liste !','info');
+    return;
+  }
+  if(wc)wc.style.display='none';
+  const moi=document.getElementById('selectMoi')?document.getElementById('selectMoi').value:'';
+  const estMaPropreListe=(moi!==''&&moi.toLowerCase()===n.toLowerCase());
+  if(!garderBanner){
+    if(estMaPropreListe)setBanner('🤫 Mode secret activé : les réservations des lutins sont masquées !','action');
+    else setBanner('🎄 Choisis un cadeau et indique ton prénom pour le réserver !','info');
+  }
+  afficherCadeaux(tousLesCadeaux.filter(x=>x.destinataire===n),estMaPropreListe);
+}
+function afficherCadeaux(list,estMaPropreListe=false){
+  const cont=document.getElementById('contenu');cont.innerHTML='';
+  if(estMaPropreListe){
+    cont.innerHTML='<div class="mode-prive-badge">🙈 Tu consultes ta propre liste : les acheteurs sont cachés pour garder la surprise !</div>';
+  }
+  if(!list.length){cont.innerHTML+='<div class="loader">Aucun cadeau enregistré 🎁</div>';return}
+  list.forEach(c=>{
+    const aUnAch=c.offertPar!=='';
+    const estVerrouille=aUnAch||c.achete;
+    const lien=c.url?'<span>Le lien ici : <a href="'+c.url+'" target="_blank">'+c.domaine+'</a></span>':'<span>Le lien ici : </span>';
+    const editBtn=estVerrouille?'':'<button class="btn-edit" onclick="demanderModification('+c.ligneSource+')" title="Modifier">✏️</button>';
+    const delBtn=estMaPropreListe&&estVerrouille?'':'<button class="btn-del" onclick="demanderSuppression('+c.ligneSource+')" title="Supprimer">🗑️</button>';
+    const btnsHtml='<span class="card-actions">'+editBtn+delBtn+'</span>';
+
+    const card=document.createElement('div');
+    if(estMaPropreListe){
+      card.className='card';
+      card.innerHTML='<div class="col-article">'+c.article+'</div><div class="col-infos"><div class="prix-lieu"><span>'+c.prix+'</span><span>'+c.lieu+'</span></div><div class="desc">'+c.description+'</div><div class="lien-box">'+lien+btnsHtml+'</div></div>';
+    }else{
+      let totalGroupe=0;
+      if(c.estGroupe&&c.contribs){Object.values(c.contribs).forEach(v=>totalGroupe+=v)}
+      const cagnotteComplete=!c.estGroupe||(c.prixNum<=0)||(totalGroupe>=c.prixNum-0.01);
+      const estValide=aUnAch&&c.achete&&cagnotteComplete;
+      card.className='card'+(estValide?' pris':'');
+      let btn='';
+      if(aUnAch&&cagnotteComplete){
+        btn='<button class="btn-statut" onclick="basculerDepuisListe('+c.ligneSource+')">'+(c.achete?'✅':'🎁')+'</button>';
+      }else if(c.estGroupe&&!cagnotteComplete){
+        const manque=(c.prixNum-totalGroupe).toFixed(2).replace('.00','');
+        btn='<div class="attente-lutin">🧝 En attente d\'un autre lutin<br>(manque '+manque+' €)</div>';
+      }
+      let zoneSelect='';
+      if(c.estGroupe){
+        const labelBtn=cagnotteComplete?'✏️ Modifier parts':'➕ Participer';
+        zoneSelect='<div class="groupe-resume">👥 '+c.offertPar+'</div><button class="btn-groupe" onclick="ouvrirModalGroupe('+c.ligneSource+')">'+labelBtn+'</button>';
+      }else{
+        let opts='<option value="">Qui prend le cadeau ?</option>';
+        listeAcheteurs.forEach(a=>opts+='<option value="'+a+'" '+(a===c.offertPar?'selected':'')+'>'+a+'</option>');
+        zoneSelect='<select class="select-acheteur '+(aUnAch?'rempli':'vide')+'" onchange="sauvegarder('+c.ligneSource+',this.value,false)">'+opts+'</select><button class="btn-groupe" onclick="ouvrirModalGroupe('+c.ligneSource+')">👥 À plusieurs</button>';
+      }
+      card.innerHTML='<div class="col-article">'+c.article+'</div><div class="col-infos"><div class="prix-lieu"><span>'+c.prix+'</span><span>'+c.lieu+'</span></div><div class="desc">'+c.description+'</div><div class="lien-box">'+lien+btnsHtml+'</div></div><div class="col-action">'+btn+zoneSelect+'</div>';
+    }
+    cont.appendChild(card);
+  });
+}
+// === FIN MODE SECRET ===
+function changerOnglet(o){
+  ongletActif=o;
+  document.getElementById('btnFab').style.display='flex';
+  document.getElementById('tabOffrir').className='tab-btn'+(o==='offrir'?' active':'');
+  document.getElementById('tabHotte').className='tab-btn'+(o==='hotte'?' active':'');
+  document.getElementById('barOffrir').style.display=o==='offrir'?'flex':'none';
+  document.getElementById('barHotte').style.display=o==='hotte'?'flex':'none';
+  o==='offrir'?chargerCadeaux():chargerMaHotte();
+}
+function setBanner(t,type){const b=document.getElementById('banner');b.textContent=t;b.className='banner '+type}
+/*
+function majMenusSelect(){
+  const sD=document.getElementById('selectDest'),valD=sD.value;
+  sD.innerHTML='<option value="">-- Choisir une personne --</option>';
+  listeDestinataires.forEach(n=>sD.innerHTML+=`<option value="${n}" ${n===valD?'selected':''}>${n}</option>`);
+  const sA=document.getElementById('selectAcheteur'),valA=sA.value;
+  sA.innerHTML='<option value="">-- Sélectionne ton prénom --</option>';
+  listeAcheteurs.forEach(n=>sA.innerHTML+=`<option value="${n}" ${n===valA?'selected':''}>${n}</option>`);
+}
+function chargerCadeaux(garderBanner=false){
+  const n=document.getElementById('selectDest').value,c=document.getElementById('contenu'),wc=document.getElementById('accueilCountdown');
+  if(!n){
+    c.innerHTML='';
+    if(wc)wc.style.display='block';
+    if(!garderBanner)setBanner('🎄 Choisis un prénom ci-dessus pour voir sa liste !','info');
+    return;
+  }
+  if(wc)wc.style.display='none';
+  if(!garderBanner)setBanner('🎄 Choisis un cadeau et indique ton prénom pour le réserver !','info');
+  afficherCadeaux(tousLesCadeaux.filter(x=>x.destinataire===n));
+}
+
+function afficherCadeaux(list){
+  const cont=document.getElementById('contenu');cont.innerHTML='';
+  if(!list.length){cont.innerHTML='<div class="loader">Aucun cadeau enregistré 🎁</div>';return}
+  list.forEach(c=>{
+    const aUnAch=c.offertPar!=='';
+    let totalGroupe=0;
+    if(c.estGroupe&&c.contribs){Object.values(c.contribs).forEach(v=>totalGroupe+=v)}
+    const cagnotteComplete=!c.estGroupe||(c.prixNum<=0)||(totalGroupe>=c.prixNum-0.01);
+    const estValide=aUnAch&&c.achete&&cagnotteComplete;
+    const card=document.createElement('div');card.className='card'+(estValide?' pris':'');
+    let btn='';
+    if(aUnAch&&cagnotteComplete){
+      btn='<button class="btn-statut" onclick="basculerDepuisListe('+c.ligneSource+')">'+(c.achete?'✅':'🎁')+'</button>';
+    }else if(c.estGroupe&&!cagnotteComplete){
+      const manque=(c.prixNum-totalGroupe).toFixed(2).replace('.00','');
+      btn='<div class="attente-lutin">🧝 En attente d\'un autre lutin<br>(manque '+manque+' €)</div>';
+    }
+    let zoneSelect='';
+    if(c.estGroupe){
+      const labelBtn=cagnotteComplete?'✏️ Modifier parts':'➕ Participer';
+      zoneSelect='<div class="groupe-resume">👥 '+c.offertPar+'</div><button class="btn-groupe" onclick="ouvrirModalGroupe('+c.ligneSource+')">'+labelBtn+'</button>';
+    }else{
+      let opts='<option value="">Qui prend le cadeau ?</option>';
+      listeAcheteurs.forEach(a=>opts+='<option value="'+a+'" '+(a===c.offertPar?'selected':'')+'>'+a+'</option>');
+      zoneSelect='<select class="select-acheteur '+(aUnAch?'rempli':'vide')+'" onchange="sauvegarder('+c.ligneSource+',this.value,false)">'+opts+'</select><button class="btn-groupe" onclick="ouvrirModalGroupe('+c.ligneSource+')">👥 À plusieurs</button>';
+    }
+    const lien=c.url?'<span>Le lien ici : <a href="'+c.url+'" target="_blank">'+c.domaine+'</a></span>':'<span>Le lien ici : </span>';
+    const estVerrouille=aUnAch||c.achete;
+    const editBtn=estVerrouille?'':'<button class="btn-edit" onclick="demanderModification('+c.ligneSource+')" title="Modifier">✏️</button>';
+    const delBtn='<button class="btn-del" onclick="demanderSuppression('+c.ligneSource+')" title="Supprimer">🗑️</button>';
+    const btnsHtml='<span class="card-actions">'+editBtn+delBtn+'</span>';
+    card.innerHTML='<div class="col-article">'+c.article+'</div><div class="col-infos"><div class="prix-lieu"><span>'+c.prix+'</span><span>'+c.lieu+'</span></div><div class="desc">'+c.description+'</div><div class="lien-box">'+lien+btnsHtml+'</div></div><div class="col-action">'+btn+zoneSelect+'</div>';
+    cont.appendChild(card);
+  });
+}
+*/
+function ouvrirModalGroupe(ligneSource){
+  const c=tousLesCadeaux.find(x=>x.ligneSource===ligneSource);if(!c)return;
+  cadeauGroupeActuel=c;
+  document.getElementById('groupeRappel').innerHTML=`🎁 <u>${c.article}</u><br>Prix du cadeau : <strong>${c.prix||'Non renseigné'}</strong>`;
+  const box=document.getElementById('groupeList');box.innerHTML='';
+  listeAcheteurs.forEach(nom=>{
+    const val=(c.contribs&&c.contribs[nom]!==undefined)?c.contribs[nom]:'';
+    box.innerHTML+=`<div class="groupe-row"><span>${nom}</span><input type="number" step="0.01" min="0" placeholder="0 €" data-nom="${nom}" value="${val}" oninput="majTotalGroupe()"></div>`;
+  });
+  majTotalGroupe();
+  document.getElementById('modalGroupe').style.display='flex';
+}
+function majTotalGroupe(){
+  let tot=0;
+  document.querySelectorAll('#groupeList input').forEach(inp=>{const v=parseFloat(inp.value);if(!isNaN(v)&&v>0)tot+=v});
+  const prixCible=cadeauGroupeActuel?cadeauGroupeActuel.prixNum:0;
+  const boxTot=document.getElementById('groupeTotal'),btnVal=document.querySelector('#modalGroupe .btn-submit');
+  if(prixCible>0&&tot>prixCible+0.01){
+    const trop=(tot-prixCible).toFixed(2).replace('.00','');
+    boxTot.className='groupe-total depasse';
+    boxTot.innerHTML=`⚠️ Cagnotte dépassée de <strong>${trop} €</strong> !<br>(Total : ${tot.toFixed(2).replace('.00','')} € / ${prixCible} €)`;
+    btnVal.disabled=true;
+  }else{
+    boxTot.className='groupe-total';btnVal.disabled=false;
+    if(prixCible>0&&tot>0&&tot<prixCible-0.01){
+      const reste=(prixCible-tot).toFixed(2).replace('.00','');
+      boxTot.innerHTML=`Total réuni : <strong>${tot.toFixed(2).replace('.00','')} €</strong><br><span style="color:#e65100;">🧝 En attente d'un autre lutin (manque ${reste} €)</span>`;
+    }else if(prixCible>0&&Math.abs(tot-prixCible)<=0.01){
+      boxTot.innerHTML=`✅ Cagnotte complète : <strong>${tot.toFixed(2).replace('.00','')} €</strong> !`;
+    }else{boxTot.innerHTML=`Total réuni : <strong>${tot.toFixed(2).replace('.00','')} €</strong>`}
+  }
+}
+function fermerModalGroupe(){cadeauGroupeActuel=null;document.getElementById('modalGroupe').style.display='none'}
+function validerGroupe(){
+  if(!cadeauGroupeActuel)return;
+  let tot=0;const parts=[];
+  document.querySelectorAll('#groupeList input').forEach(inp=>{
+    const v=parseFloat(inp.value);
+    if(!isNaN(v)&&v>0){tot+=v;parts.push(`${inp.dataset.nom} (${v}€)`)}
+  });
+  const prixCible=cadeauGroupeActuel.prixNum;
+  if(prixCible>0&&tot>prixCible+0.01){setBanner('⚠️ Erreur : cagnotte dépassée !','erreur');return}
+  const estComplete=(prixCible<=0)||(tot>=prixCible-0.01);
+  const ligne=cadeauGroupeActuel.ligneSource;
+  const dejaAchete=(parts.length>0&&estComplete)?cadeauGroupeActuel.achete:false;
+  fermerModalGroupe();
+  sauvegarder(ligne,parts.join(', '),dejaAchete,estComplete);
+}
+function chargerMaHotte(garderBanner=false){
+  const a=document.getElementById('selectAcheteur').value,c=document.getElementById('contenu'),wc=document.getElementById('accueilCountdown');
+  if(!a){
+    c.innerHTML='';
+    if(wc)wc.style.display='block';
+    if(!garderBanner)setBanner('🎅 Sélectionne ton prénom pour ouvrir ta hotte !','info');
+    return;
+  }
+  if(wc)wc.style.display='none';
+  if(!garderBanner)setBanner('🎅 Voici tous les cadeaux réservés dans ta hotte :','info');
+  const mesCadeaux=tousLesCadeaux.filter(x=>(x.estGroupe&&x.contribs[a]!==undefined)||(!x.estGroupe&&x.offertPar===a));
+  afficherMaHotte(mesCadeaux,a);
+}
+function afficherMaHotte(list,ach){
+  const cont=document.getElementById('contenu');cont.innerHTML='';
+  if(!list.length){cont.innerHTML='<div class="loader">Ta hotte est encore vide 🎄</div>';return}
+  let total=0,achete=0;
+  list.forEach(c=>{
+    const maPartNum=c.estGroupe?c.contribs[ach]:c.prixNum;
+    const maPartStr=c.estGroupe?(maPartNum+' € (sur '+c.prix+')'):c.prix;
+    total+=maPartNum;if(c.achete)achete+=maPartNum;
+    let totGrp=0;
+    if(c.estGroupe&&c.contribs){Object.values(c.contribs).forEach(v=>totGrp+=v)}
+    const cagnotteComplete=!c.estGroupe||(c.prixNum<=0)||(totGrp>=c.prixNum-0.01);
+    const card=document.createElement('div');card.className='card'+(c.achete&&cagnotteComplete?' pris':'');
+    const lien=c.url?'<span>Le lien ici : <a href="'+c.url+'" target="_blank">'+c.domaine+'</a></span>':'<span>Le lien ici : </span>';
+    const infoGroupe=c.estGroupe?'<div class="groupe-resume">👥 '+c.offertPar+'</div>':'';
+    let actionHtml='';
+    if(cagnotteComplete){
+      actionHtml='<button class="btn-statut" onclick="basculerDepuisListe('+c.ligneSource+')">'+(c.achete?'✅':'🎁')+'</button>'+infoGroupe+'<span class="statut-label">'+(c.achete?'Acheté':'À acheter')+'</span>';
+    }else{
+      const manque=(c.prixNum-totGrp).toFixed(2).replace('.00','');
+      actionHtml='<div class="attente-lutin">🧝 En attente d\'un autre lutin<br>(manque '+manque+' €)</div>'+infoGroupe;
+    }
+    card.innerHTML='<div class="col-article"><span class="badge-pour">Pour '+c.destinataire+'</span><span>'+c.article+'</span></div><div class="col-infos"><div class="prix-lieu"><span>'+maPartStr+'</span><span>'+c.lieu+'</span></div><div class="desc">'+c.description+'</div><div class="lien-box">'+lien+'</div></div><div class="col-action">'+actionHtml+'</div>';
+    cont.appendChild(card);
+  });
+  const tot=document.createElement('div');tot.className='total-card';
+  tot.innerHTML='<div><div class="total-label">💰 Total de ma hotte</div><div class="total-sub">'+list.length+' cadeau(x) • Dont '+achete.toFixed(2).replace('.00','')+' € acheté(s)</div></div><div class="total-montant">'+total.toFixed(2).replace('.00','')+' €</div>';
+  cont.appendChild(tot);
+}
+function basculerDepuisListe(ligne){
+  const c=tousLesCadeaux.find(x=>x.ligneSource===ligne);
+  if(!c)return;
+  sauvegarder(ligne,c.offertPar,!c.achete,true);
+}
+function demanderSuppression(ligne){
+  const c=tousLesCadeaux.find(x=>x.ligneSource===ligne);
+  if(!c)return;
+  ligneASupprimer=ligne;
+  const estReserve=c.offertPar!==''||c.achete;
+  const alerte=estReserve?'<br><strong style="color:#d32f2f;">⚠️ Attention : ce cadeau est déjà réservé !</strong>':'';
+  document.querySelector('#modalConfirm .modal-title').textContent='🗑️ Supprimer ce cadeau ?';
+  document.getElementById('modalText').innerHTML='Es-tu sûr(e) de vouloir supprimer <strong>« '+c.article+' »</strong> ?'+alerte;
+  const btn=document.querySelector('#modalConfirm .btn-confirm-del');
+  btn.className='btn-confirm-del';
+  btn.textContent='Oui, supprimer';
+  btn.onclick=executerSuppression;
+  document.getElementById('modalConfirm').style.display='flex';
+}
+function ouvrirFormulaire(){
+  const wc=document.getElementById('accueilCountdown');
+  if(wc)wc.style.display='none';
+  document.getElementById('btnFab').style.display='none';
+  document.getElementById('barOffrir').style.display='none';
+  document.getElementById('barHotte').style.display='none';
+  setBanner('✨ Ajoute une nouvelle idée cadeau !','action');
+  const destActuel=document.getElementById('selectDest').value;
+  let opts='';
+  listeDestinataires.forEach(n=>opts+=`<option value="${n}" ${n===destActuel?'selected':''}>${n}</option>`);
+  const formHtml=[
+    '<div class="form-card">',
+    '<div class="form-title">🎁 NOUVELLE IDÉE CADEAU</div>',
+    `<div class="field"><label>Pour qui ? *</label><select id="fDest"><option value="">-- Choisir --</option>${opts}</select></div>`,
+    '<div class="field"><label>Nom du cadeau *</label><input type="text" id="fArticle" placeholder="Ex : Pull de Noël..."></div>',
+    '<div class="field"><label>Prix estimé (€)</label><input type="number" step="0.01" id="fPrix" placeholder="Ex : 29.90"></div>',
+    '<div class="field"><label>Lieu d\'achat</label><input type="text" id="fLieu" placeholder="Ex : Fnac, Amazon..."></div>',
+    '<div class="field"><label>Lien internet (URL)</label><input type="url" id="fLien" placeholder="https://..."></div>',
+    '<div class="field"><label>Description / Détails</label><textarea id="fDesc" rows="3" placeholder="Ex : Taille M..."></textarea></div>',
+    '<div class="form-actions">',
+    '<button class="btn-cancel" onclick="changerOnglet(ongletActif)">Annuler</button>',
+    '<button class="btn-submit" onclick="validerAjout()">🎄 Ajouter</button>',
+    '</div></div>'
+  ].join('');
+  document.getElementById('contenu').innerHTML=formHtml;
+}
+
+function validerAjout(){
+  const d=document.getElementById('fDest').value;
+  const a=document.getElementById('fArticle').value.trim();
+  if(!d||!a){setBanner('⚠️ Renseigne le destinataire et le cadeau !','erreur');return;}
+  const p=document.getElementById('fPrix').value;
+  const l=document.getElementById('fLieu').value;
+  const u=document.getElementById('fLien').value;
+  const desc=document.getElementById('fDesc').value;
+  setBanner('⏳ Enregistrement...','info');
+  document.getElementById('contenu').innerHTML='<div class="loader">🎅 Enregistrement en cours...</div>';
+    envoyerAuServeur(
+    { action: "ajouter", dest: d, article: a, prix: p, lieu: l, lien: u, desc: desc },
+    function(data) {
+      ongletActif = 'offrir';
+      document.getElementById('btnFab').style.display = 'flex';
+      document.getElementById('tabOffrir').className = 'tab-btn active';
+      document.getElementById('tabHotte').className = 'tab-btn';
+      document.getElementById('barOffrir').style.display = 'flex';
+      document.getElementById('barHotte').style.display = 'none';
+      document.getElementById('selectDest').value = d;
+      appliquerDonneesServeur(data);
+      setBanner('✅ « ' + a + ' » ajouté pour ' + d + ' !', 'succes');
+    },
+    function(err) {
+      setBanner('❌ Erreur : ' + err.message, 'erreur');
+      ouvrirFormulaire();
+    }
+  );
+;
+}
+function demanderSuppression(ligne,nomArticle,estReserve){
+  ligneASupprimer=ligne;
+  const alerte=estReserve?'<br><strong style="color:#d32f2f;">⚠️ Déjà réservé !</strong>':'';
+  document.querySelector('#modalConfirm .modal-title').textContent='🗑️ Supprimer ce cadeau ?';
+  document.getElementById('modalText').innerHTML='Supprimer <strong>« '+nomArticle+' »</strong> ?'+alerte;
+  const btn=document.querySelector('#modalConfirm .btn-confirm-del');
+  btn.className='btn-confirm-del';
+  btn.textContent='Oui, supprimer';
+  btn.onclick=executerSuppression;
+  document.getElementById('modalConfirm').style.display='flex';
+}
+function fermerModal(){
+  ligneASupprimer=null;
+  document.getElementById('modalConfirm').style.display='none';
+}
+function executerSuppression(){
+  if(!ligneASupprimer)return;
+  const ligne=ligneASupprimer;fermerModal();
+  tousLesCadeaux=tousLesCadeaux.filter(x=>x.ligneSource!==ligne);
+  ongletActif==='offrir'?chargerCadeaux(true):chargerMaHotte(true);
+  setBanner('⏳ Suppression en cours...','info');
+    envoyerAuServeur(
+    { action: "supprimer", ligne: ligne },
+    function(d) {
+      appliquerDonneesServeur(d);
+      setBanner("🗑️ Cadeau supprimé !", "succes");
+    }
+  );
+withFailureHandler(function(err){
+    setBanner('❌ Erreur : '+err.message,'erreur');
+  }).supprimerCadeau(ligne);
+}
+function demanderModification(ligne){
+  const c=tousLesCadeaux.find(x=>x.ligneSource===ligne);
+  if(!c)return;
+  if(c.offertPar!==''||c.achete){
+    setBanner('🔒 Impossible de modifier un cadeau déjà réservé ou acheté !','erreur');
+    return;
+  }
+  document.querySelector('#modalConfirm .modal-title').textContent='✏️ Modifier cet article ?';
+  document.getElementById('modalText').innerHTML='Modifier l’article <strong>« '+c.article+' »</strong> ?';
+  const btn=document.querySelector('#modalConfirm .btn-confirm-del');
+  btn.className='btn-confirm-del btn-submit';
+  btn.textContent='Oui, modifier';
+  btn.onclick=function(){
+    fermerModal();
+    ouvrirFormulaireModif(ligne);
+  };
+  document.getElementById('modalConfirm').style.display='flex';
+}
+function ouvrirFormulaireModif(ligne){
+  const c=tousLesCadeaux.find(x=>x.ligneSource===ligne);
+  if(!c)return;
+  const wc=document.getElementById('accueilCountdown');
+  if(wc)wc.style.display='none';
+  document.getElementById('btnFab').style.display='none';
+  document.getElementById('barOffrir').style.display='none';
+  document.getElementById('barHotte').style.display='none';
+  setBanner('✏️ Modification de « '+c.article+' »','action');
+  let opts='';
+  listeDestinataires.forEach(n=>{
+    const sel=(n===c.destinataire)?'selected':'';
+    opts+='<option value="'+n+'" '+sel+'>'+n+'</option>';
+  });
+  const formHtml=[
+    '<div class="form-card">',
+    '<div class="form-title">✏️ MODIFIER L\'ARTICLE</div>',
+    '<div class="field"><label>Pour qui ? *</label><select id="fDest"><option value="">-- Choisir --</option>'+opts+'</select></div>',
+    '<div class="field"><label>Nom du cadeau *</label><input type="text" id="fArticle"></div>',
+    '<div class="field"><label>Prix estimé (€)</label><input type="number" step="0.01" id="fPrix" placeholder="Ex : 29.90"></div>',
+    '<div class="field"><label>Lieu d\'achat</label><input type="text" id="fLieu"></div>',
+    '<div class="field"><label>Lien internet (URL)</label><input type="url" id="fLien" placeholder="https://..."></div>',
+    '<div class="field"><label>Description / Détails</label><textarea id="fDesc" rows="3"></textarea></div>',
+    '<div class="form-actions">',
+    '<button class="btn-cancel" onclick="changerOnglet(ongletActif)">Annuler</button>',
+    '<button class="btn-submit" onclick="validerModification('+c.ligneSource+')">💾 Enregistrer</button>',
+    '</div></div>'
+  ].join('');
+  document.getElementById('contenu').innerHTML=formHtml;
+  document.getElementById('fArticle').value=c.article;
+  document.getElementById('fPrix').value=c.prixNum>0?c.prixNum:'';
+  document.getElementById('fLieu').value=c.lieu;
+  document.getElementById('fLien').value=c.url;
+  document.getElementById('fDesc').value=c.description;
+}
+function validerModification(ligne){
+  const d=document.getElementById('fDest').value;
+  const a=document.getElementById('fArticle').value.trim();
+  if(!d||!a){setBanner('⚠️ Renseigne le destinataire et le cadeau !','erreur');return;}
+  const p=document.getElementById('fPrix').value;
+  const l=document.getElementById('fLieu').value;
+  const u=document.getElementById('fLien').value;
+  const desc=document.getElementById('fDesc').value;
+  setBanner('⏳ Mise à jour de l’article...','info');
+  document.getElementById('contenu').innerHTML='<div class="loader">🎅 Mise à jour en cours...</div>';
+    envoyerAuServeur(
+    { action: "modifier", ligne: ligne, dest: d, article: a, prix: p, lieu: l, lien: u, desc: desc },
+    function(data) {
+      ongletActif = 'offrir';
+      document.getElementById('btnFab').style.display = 'flex';
+      document.getElementById('tabOffrir').className = 'tab-btn active';
+      document.getElementById('tabHotte').className = 'tab-btn';
+      document.getElementById('barOffrir').style.display = 'flex';
+      document.getElementById('barHotte').style.display = 'none';
+      document.getElementById('selectDest').value = d;
+      appliquerDonneesServeur(data);
+      setBanner('✅ « ' + a + ' » a bien été modifié !', 'succes');
+    },
+    function(err) {
+      setBanner('❌ Erreur : ' + err.message, 'erreur');
+      changerOnglet(ongletActif);
+    }
+  );
+}
+function sauvegarder(ligne,acheteur,achete,cagnotteComplete=true){
+  const item=tousLesCadeaux.find(x=>x.ligneSource===ligne);
+  if(item){
+    item.offertPar=acheteur;item.achete=achete;
+    const map={};
+    String(acheteur).split(',').forEach(p=>{
+      const m=p.trim().match(/^(.+?)\s*\(\s*([\d.,]+)\s*€?\s*\)$/);
+      if(m)map[m[1].trim()]=parseFloat(m[2].replace(',','.'))||0;
+    });
+    item.contribs=map;item.estGroupe=Object.keys(map).length>0;
+  }
+  ongletActif==='offrir'?chargerCadeaux(true):chargerMaHotte(true);
+  if(ongletActif==='offrir'){
+    if(acheteur&&!cagnotteComplete){
+      setBanner("🧝 Participation enregistrée — en attente d'un autre lutin !",'action');
+    }else if(acheteur&&achete){
+      setBanner('✅ Cadeau validé ('+acheteur+') !','succes');
+    }else if(acheteur){
+      setBanner('🎅 Réservé par '+acheteur+' — clique sur le 🎁 !','action');
+    }else{
+      setBanner('ℹ️ Remis en disponible.','info');
+    }
+  }else{
+    setBanner(achete?'✅ Achat confirmé !':'🎁 Remis en « À acheter ».','succes');
+  }
+    envoyerAuServeur({
+    action: "update",
+    ligne: ligne,
+    acheteur: acheteur,
+    achete: achete
+  });
+
+}
+function lancerCompteARebours(){
+  function maj(){
+    const maintenant=new Date();
+    let annee=maintenant.getFullYear();
+    let noel=new Date(annee,11,25,0,0,0);
+    if(maintenant>noel)noel=new Date(annee+1,11,25,0,0,0);
+    const diff=noel-maintenant;
+    const elJ=document.getElementById('cdJours');
+    if(!elJ)return;
+    if(maintenant.getMonth()===11&&maintenant.getDate()===25){
+      document.querySelector('.wc-title').textContent='🎅🎄 JOYEUX NOËL À TOUS ! 🎁✨';
+      elJ.textContent='0';
+      document.getElementById('cdHeures').textContent='00';
+      document.getElementById('cdMinutes').textContent='00';
+      document.getElementById('cdSecondes').textContent='00';
+      return;
+    }
+    elJ.textContent=Math.floor(diff/(1000*60*60*24));
+    document.getElementById('cdHeures').textContent=String(Math.floor((diff/(1000*60*60))%24)).padStart(2,'0');
+    document.getElementById('cdMinutes').textContent=String(Math.floor((diff/1000/60)%60)).padStart(2,'0');
+    document.getElementById('cdSecondes').textContent=String(Math.floor((diff/1000)%60)).padStart(2,'0');
+  }
+  maj();
+  setInterval(maj,1000);
+}
+lancerCompteARebours();
+</script>
