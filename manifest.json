@@ -1,7 +1,8 @@
 {
   "name": "Liste de Noël",
   "short_name": "Liste Noël",
-  "start_url": ".",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#b71c1c",
   "theme_color": "#b71c1c",
@@ -9,8 +10,7 @@
     {
       "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
